@@ -8,25 +8,10 @@
 # DATA SOURCES
 ################################################################################
 
-# Dedicated snapshot resource group, created only when its name is set in conf.yaml
-resource "azurerm_resource_group" "snapshot_rg" {
-  count    = lookup(local.conf.settings, "backup_snapshot_resource_group_name", null) == null ? 0 : 1
-  name     = local.conf.settings.backup_snapshot_resource_group_name
-  location = local.conf.settings.location
-
-  tags = merge(
-    local.common_tags,
-    {
-      Role = "BFH AKS Platform: Backup Snapshot Resource Group"
-    }
-  )
-}
-
-# Resolves to the dedicated group when set, otherwise to the cluster resource group (as before)
+# Dedicated snapshot resource group, created outside Terraform (set in conf.yaml).
+# Falls back to the cluster resource group when not set.
 data "azurerm_resource_group" "snapshot_rg" {
   name = lookup(local.conf.settings, "backup_snapshot_resource_group_name", local.conf.settings.resource_group_name)
-
-  depends_on = [azurerm_resource_group.snapshot_rg]
 }
 
 data "azurerm_user_assigned_identity" "cluster_identity" {
