@@ -34,9 +34,7 @@ spec:
       claimName: snap-test-pvc
 "@ | kubectl apply -f -
 ```
-I used `mcr.microsoft.com`, which your dev Azure Policy allows (`allowed_registries` in the dev conf). The pod is needed because a disk is only created and attached once something uses the claim.
 
-**4. Wait until the claim is `Bound` and the pod is `Running`**
 ```powershell
 kubectl get pvc,pod -n snap-test
 ```
