@@ -1,8 +1,4 @@
-
-```powershell
-kubectl create namespace snap-test
 ```
-```powershell
 @"
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -22,9 +18,29 @@ metadata:
   name: snap-test-pod
   namespace: snap-test
 spec:
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+    seccompProfile:
+      type: RuntimeDefault
   containers:
   - name: pause
     image: mcr.microsoft.com/oss/kubernetes/pause:3.6
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop: ["ALL"]
+    resources:
+      requests:
+        cpu: 10m
+        memory: 16Mi
+      limits:
+        cpu: 50m
+        memory: 32Mi
     volumeMounts:
     - mountPath: /data
       name: data
@@ -35,8 +51,6 @@ spec:
 "@ | kubectl apply -f -
 ```
 
-```powershell
+```
 kubectl get pvc,pod -n snap-test
 ```
-
-
